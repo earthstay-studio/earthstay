@@ -533,30 +533,46 @@ function drawWorldBg(camX, col, amt) {
 }
 function colD(a, b) { const p = parseCol(a), q = parseCol(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); }
 function drawField(camX, bands, opt = {}) {
-  if (!opt.stars) {
-    const dusk = clamp(colD(bands[0], SKY.day[0]) / 300, 0, 1);
-    drawWorldBg(opt.base ? camX : camX + 1100, bands[3], dusk * 0.5);
-    if (opt.sun && dusk > 0.08) dimg('sun', opt.sun[0], opt.sun[1], { w: (opt.sun[2] || 40) * 2.5, c: true, tint: opt.sunC && opt.sunC !== '#FFF1C1' ? [opt.sunC, 0.45] : null });
-    return;
-  }
   const bh = GY / bands.length;
   bands.forEach((c, i) => R(0, i * bh, W, bh + 1, c));
-  if (opt.stars) { const r = rng(77); for (let i = 0; i < 70; i++) { const sx = r() * W, sy = r() * GY * 0.7; if ((Math.floor(clock * 2 + i) % 7) !== 0) R(sx, sy, 3, 3, '#FFF6D8'); } }
+  if (opt.stars) {
+    const r = rng(77);
+    for (let i = 0; i < 70; i++) {
+      const sx = r() * W, sy = r() * GY * 0.7;
+      if ((Math.floor(clock * 2 + i) % 7) !== 0) R(sx, sy, 3, 3, '#FFF6D8');
+    }
+  }
   if (opt.sun) {
-    const [sx, sy, sr] = opt.sun, tn = opt.stars ? null : (opt.sunC && opt.sunC !== '#FFF1C1' ? [opt.sunC, 0.45] : null);
+    const [sx, sy, sr] = opt.sun;
+    const tn = opt.stars ? null : (opt.sunC && opt.sunC !== '#FFF1C1' ? [opt.sunC, 0.45] : null);
     dimg(opt.stars ? 'moon' : 'sun', sx, sy, { w: (sr || 40) * 2.5, c: true, tint: tn });
   }
   const cr = rng(9), ct = opt.cloud ? [opt.cloud, 0.55] : null;
+  const cloudSpeed = opt.stars ? 6 : 3.5;
+  const cloudSpan = opt.stars ? 1600 : 1500;
   for (let i = 0; i < 6; i++) {
-    const cx = ((cr() * 1600 - camX * 0.08 + clock * 6) % 1300 + 1300) % 1300 - 170, cy = 40 + cr() * 120, cw = 130 + cr() * 110;
+    const cx = ((cr() * cloudSpan - camX * 0.08 + clock * cloudSpeed) % 1300 + 1300) % 1300 - 170;
+    const cy = 40 + cr() * 120, cw = 130 + cr() * 110;
     dimg(i % 2 ? 'cloud2' : 'cloud1', cx, cy + 30, { w: cw, tint: ct, a: .95 });
   }
   const dark = opt.farC || opt.midC;
   const farT = [opt.farC || bands[3], dark ? 0.6 : 0.3], midT = [opt.midC || bands[3], dark ? 0.55 : 0.12];
-  for (const b of LAYERS.far) { const x = b.x - camX * 0.3; if (x < -120 || x > W + 120) continue; dimg('far' + b.v, x, GY + 2, { h: b.h, flip: b.fl, tint: farT }); }
-  for (const b of LAYERS.mid) { const x = b.x - camX * 0.55; if (x < -140 || x > W + 140) continue; dimg('mid' + b.v, x, GY + 4, { h: b.h, flip: b.fl, tint: midT }); }
+  for (const b of LAYERS.far) {
+    const x = b.x - camX * 0.3;
+    if (x < -160 || x > W + 160) continue;
+    dimg('far' + b.v, x, GY + 2, { h: b.h, flip: b.fl, tint: farT });
+  }
+  for (const b of LAYERS.mid) {
+    const x = b.x - camX * 0.55;
+    if (x < -180 || x > W + 180) continue;
+    dimg('mid' + b.v, x, GY + 4, { h: b.h, flip: b.fl, tint: midT });
+  }
   drawGround(camX, opt.midC || bands[4], dark ? 0.45 : 0.1);
-  for (const p of LAYERS.peb) { const x = p.x - camX; if (x < -60 || x > W + 60) continue; dimg('rocks', x, GY + 8, { w: p.w, tint: midT }); }
+  for (const p of LAYERS.peb) {
+    const x = p.x - camX;
+    if (x < -60 || x > W + 60) continue;
+    dimg('rocks', x, GY + 8, { w: p.w, tint: midT });
+  }
   const tint = opt.tint || 0;
   if (tint) R(0, 0, W, H, `rgba(20,20,60,${tint})`);
 }
