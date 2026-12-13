@@ -194,8 +194,12 @@ const nativeWarp=(()=>{
     const program=gl.createProgram();
     gl.attachShader(program,make(gl.VERTEX_SHADER,`attribute vec2 p; varying vec2 uv;void main(){uv=vec2(p.x,-p.y);gl_Position=vec4(p,0.,1.);}`));
     gl.attachShader(program,make(gl.FRAGMENT_SHADER,`precision highp float; varying vec2 uv;uniform sampler2D src;
-      void main(){vec2 q=uv; q.x*=1.0+0.016*(uv.y*uv.y-0.35); q.y*=1.0+0.016*(uv.x*uv.x-0.35);
-      gl_FragColor=texture2D(src,clamp(q*0.5+0.5,0.0,1.0));}`));
+      void main(){
+        vec2 q=uv;
+        float r2=dot(uv,uv);
+        float warp=1.0+0.018*r2;
+        q*=warp;
+        gl_FragColor=texture2D(src,clamp(q*0.5+0.5,0.0,1.0));}`));
     gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
     const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
@@ -210,7 +214,7 @@ const nativeWarp=(()=>{
     }catch(_){fallback();gl=null;}}};
   }catch(_){fallback();return {draw(){},get active(){return false;}};}
 })();
-function crtPt(e,r){let x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(nativeWarp.active){const u=2*x-1,v=2*y-1;x=(u*(1+.016*(v*v-.35))+1)/2;y=(v*(1+.016*(u*u-.35))+1)/2;}return [Math.max(0,Math.min(W,x*W)),Math.max(0,Math.min(H,y*H))];}
+function crtPt(e,r){let x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(nativeWarp.active){const u=2*x-1,v=2*y-1;const r2=u*u+v*v;const warp=1+0.018*r2;x=(u*warp+1)/2;y=(v*warp+1)/2;}return [Math.max(0,Math.min(W,x*W)),Math.max(0,Math.min(H,y*H))];}
 
 /* ---------- sprites ---------- */
 const IMG = {};
